@@ -1,0 +1,6 @@
+config/
+config-home/
+.env
+*.key
+*.conf
+logs/

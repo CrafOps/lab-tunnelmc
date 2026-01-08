@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  wireguard-gateway:
+    build: .
+    container_name: wireguard-gateway
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+    ports:
+      - "51820:51820/udp"
+      - "25565:25565/tcp"
+      - "25565:25565/udp"
+      - "8123:8123/tcp"
+      - "24454:24454/udp"
+    volumes:
+      - ./config:/etc/wireguard
+      - ./scripts:/scripts
+    env_file:
+      - .env
+    environment:
+      - WG_MODE=gateway
+    networks:
+      - wireguard-net
+
+  wireguard-home:
+    build: .
+    container_name: wireguard-home
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv6.conf.default.disable_ipv6=0
+    ports:
+      - "25565:25565/tcp"
+      - "25565:25565/udp"
+      - "8123:8123/tcp"
+      - "24454:24454/udp"
+    volumes:
+      - ./config-home:/etc/wireguard
+      - ./scripts:/scripts
+    env_file:
+      - .env
+    environment:
+      - WG_MODE=home
+    networks:
+      - wireguard-net
+
+networks:
+  wireguard-net:
+    driver: bridge
